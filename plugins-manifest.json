@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-28",
+  "publisher": "Don-Key Audio (Manuel Camargo)",
+  "plugins": [
+    {
+      "id": "don-key-eq",
+      "name": "Don-Key EQ",
+      "category": "Effect",
+      "repository": "manueljcamargop/OpenProEQ",
+      "vst3BundleName": "Don - Key EQ.vst3",
+      "latestVersion": "1.0.0",
+      "windows": {
+        "vst3ZipUrl": "https://github.com/manueljcamargop/OpenProEQ/releases/download/v1.0.0/Don-Key-EQ-1.0.0-Windows-x64-VST3.zip",
+        "sha256Url": "https://github.com/manueljcamargop/OpenProEQ/releases/download/v1.0.0/Don-Key-EQ-1.0.0-Windows-x64-VST3.zip.sha256",
+        "sha256": ""
+      },
+      "changelog": "Versión inicial en Don-Key Hub (Windows x64 VST3)."
+    },
+    {
+      "id": "don-key-piano",
+      "name": "Don-Key Piano",
+      "category": "Instrument",
+      "repository": "manueljcamargop/Don-Key-Piano",
+      "vst3BundleName": "Don-Key Piano.vst3",
+      "latestVersion": "0.2.0",
+      "windows": {
+        "vst3ZipUrl": "https://github.com/manueljcamargop/Don-Key-Piano/releases/download/v0.2.0/Don-Key-Piano-0.2.0-Windows-x64-VST3.zip",
+        "sha256Url": "https://github.com/manueljcamargop/Don-Key-Piano/releases/download/v0.2.0/Don-Key-Piano-0.2.0-Windows-x64-VST3.zip.sha256",
+        "sha256": ""
+      },
+      "changelog": "Versión inicial en Don-Key Hub (Windows x64 VST3)."
+    }
+  ]
+}
