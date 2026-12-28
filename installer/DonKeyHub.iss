@@ -3,7 +3,7 @@
 ; Después, los usuarios estándar instalan y actualizan plugins desde Don-Key Hub sin clave.
 
 #ifndef AppVersion
-  #define AppVersion "1.0.2"
+  #define AppVersion "1.0.3"
 #endif
 #ifndef AppDir
   #define AppDir "..\publish\app"
@@ -30,6 +30,7 @@ UsePreviousAppDir=no
 DisableProgramGroupPage=yes
 DisableReadyPage=no
 LicenseFile=..\LICENSE
+SetupIconFile=..\src\DonKeyHub.App\Assets\app.ico
 OutputDir={#OutputDir}
 OutputBaseFilename=Don-Key Hub {#AppVersion} (Windows x64) Instalador
 Compression=lzma2
@@ -39,6 +40,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=admin
 WizardStyle=modern
 UninstallDisplayName=Don-Key Hub {#AppVersion}
+UninstallDisplayIcon={app}\Don-Key Hub.exe
 UninstallFilesDir={commonpf64}\Don-Key\Don-Key Hub
 VersionInfoCompany=Don-Key Audio
 VersionInfoDescription=Instalador de Don-Key Hub y DonKeyUpdaterService
