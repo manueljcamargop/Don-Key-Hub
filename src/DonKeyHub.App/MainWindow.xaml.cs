@@ -20,6 +20,9 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        var ver = typeof(MainWindow).Assembly.GetName().Version;
+        if (ver is not null)
+            Title = $"Don-Key Hub v{ver.Major}.{ver.Minor}.{ver.Build}";
         Loaded += async (_, _) => await RefreshAllAsync();
     }
 
