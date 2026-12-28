@@ -86,6 +86,76 @@
         "sha256": ""
       },
       "changelog": "Piano acústico Salamander Grand & Upright KW (Windows x64 VST3)."
+    },
+    {
+      "id": "don-key-drums",
+      "name": "Don-Key Drums",
+      "category": "Instrument",
+      "repository": "manueljcamargop/Don-Key-Drums",
+      "vst3BundleName": "Don - Key Drums.vst3",
+      "latestVersion": "0.1.0",
+      "windows": {
+        "vst3ZipUrl": "https://github.com/manueljcamargop/Don-Key-Drums/releases/download/v0.1.0/Don-Key-Drums-0.1.0-Windows-x64-VST3.zip",
+        "sha256Url": "https://github.com/manueljcamargop/Don-Key-Drums/releases/download/v0.1.0/Don-Key-Drums-0.1.0-Windows-x64-VST3.zip.sha256",
+        "sha256": ""
+      },
+      "changelog": "Batería acústica SFZ (MuldjordKit, Windows x64 VST3)."
+    },
+    {
+      "id": "don-key-acoustic",
+      "name": "Don-Key Acoustic",
+      "category": "Instrument",
+      "repository": "manueljcamargop/donkey-acoustic-vst3",
+      "vst3BundleName": "Don Key Acoustic.vst3",
+      "latestVersion": "1.1.0",
+      "windows": {
+        "vst3ZipUrl": "https://github.com/manueljcamargop/donkey-acoustic-vst3/releases/download/v1.1.0/Don-Key-Acoustic-1.1.0-Windows-x64-VST3.zip",
+        "sha256Url": "https://github.com/manueljcamargop/donkey-acoustic-vst3/releases/download/v1.1.0/Don-Key-Acoustic-1.1.0-Windows-x64-VST3.zip.sha256",
+        "sha256": ""
+      },
+      "changelog": "Guitarra acústica fotorrealista con muestras CC0 (Windows x64 VST3)."
+    },
+    {
+      "id": "don-key-bass",
+      "name": "Don-Key Bass",
+      "category": "Instrument",
+      "repository": "manueljcamargop/Don-Key-Bass",
+      "vst3BundleName": "Don-Key Bass.vst3",
+      "latestVersion": "0.1.0",
+      "windows": {
+        "vst3ZipUrl": "https://github.com/manueljcamargop/Don-Key-Bass/releases/download/v0.1.0/Don-Key-Bass-0.1.0-Windows-x64-VST3.zip",
+        "sha256Url": "https://github.com/manueljcamargop/Don-Key-Bass/releases/download/v0.1.0/Don-Key-Bass-0.1.0-Windows-x64-VST3.zip.sha256",
+        "sha256": ""
+      },
+      "changelog": "Bajo eléctrico de 5 cuerdas tipo Fender por modelado físico (Windows x64 VST3)."
+    },
+    {
+      "id": "don-key-salsa-perc",
+      "name": "Don-Key Salsa Perc",
+      "category": "Instrument",
+      "repository": "manueljcamargop/donkey-salsa-perc",
+      "vst3BundleName": "Don Key Salsa Perc.vst3",
+      "latestVersion": "1.4.1",
+      "windows": {
+        "vst3ZipUrl": "https://github.com/manueljcamargop/donkey-salsa-perc/releases/download/v1.4.1/Don-Key-Salsa-Perc-1.4.1-Windows-x64-VST3.zip",
+        "sha256Url": "https://github.com/manueljcamargop/donkey-salsa-perc/releases/download/v1.4.1/Don-Key-Salsa-Perc-1.4.1-Windows-x64-VST3.zip.sha256",
+        "sha256": ""
+      },
+      "changelog": "Percusión de salsa: congas, timbales, bongó y campana (Windows x64 VST3)."
+    },
+    {
+      "id": "don-key-symphonic-perc",
+      "name": "Don-Key Symphonic Perc",
+      "category": "Instrument",
+      "repository": "manueljcamargop/Don-Key-Symphonic-Perc",
+      "vst3BundleName": "Don Key Symphonic Perc.vst3",
+      "latestVersion": "1.0.0",
+      "windows": {
+        "vst3ZipUrl": "https://github.com/manueljcamargop/Don-Key-Symphonic-Perc/releases/download/v1.0.0/Don-Key-Symphonic-Perc-1.0.0-Windows-x64-VST3.zip",
+        "sha256Url": "https://github.com/manueljcamargop/Don-Key-Symphonic-Perc/releases/download/v1.0.0/Don-Key-Symphonic-Perc-1.0.0-Windows-x64-VST3.zip.sha256",
+        "sha256": ""
+      },
+      "changelog": "Percusión sinfónica de orquesta y láminas con muestras CC0 (Windows x64 VST3)."
     }
   ]
 }
