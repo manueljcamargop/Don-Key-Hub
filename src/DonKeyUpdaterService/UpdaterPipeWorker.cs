@@ -96,7 +96,7 @@ public sealed class UpdaterPipeWorker(PluginInstaller installer, ILogger<Updater
                     {
                         Ok = true,
                         Message = "ok",
-                        Installed = installer.LoadInstalled()
+                        Installed = await installer.GetStatusAsync(ct)
                     },
                     UpdaterCommand.InstallOrUpdate => await installer.InstallOrUpdateAsync(request.PluginId ?? string.Empty, ct),
                     UpdaterCommand.Uninstall => await installer.UninstallAsync(request.PluginId ?? string.Empty, ct),

@@ -51,6 +51,72 @@ public sealed class PluginInstaller(ILogger<PluginInstaller> logger)
         File.Move(tmp, HubConstants.InstalledDbPath, overwrite: true);
     }
 
+    public async Task<Dictionary<string, InstalledPluginRecord>> GetStatusAsync(CancellationToken ct)
+    {
+        var installed = LoadInstalled();
+        PluginManifest? manifest = null;
+        try
+        {
+            using var http = CreateSafeHttpClient();
+            var manifestJson = await DownloadStringWithPolicyAsync(http, HubConstants.ManifestUrl, ct);
+            manifest = JsonSerializer.Deserialize<PluginManifest>(manifestJson, PluginManifest.JsonOptions);
+        }
+        catch (Exception ex)
+        {
+            logger.LogDebug(ex, "Could not fetch manifest during status scan.");
+        }
+
+        if (manifest is not null && Directory.Exists(HubConstants.Vst3CommonDir))
+        {
+            foreach (var plugin in manifest.Plugins)
+            {
+                if (installed.ContainsKey(plugin.Id))
+                    continue;
+                if (!SecurityPolicy.IsSafeVst3BundleName(plugin.Vst3BundleName))
+                    continue;
+
+                var bundlePath = Path.Combine(HubConstants.Vst3CommonDir, plugin.Vst3BundleName);
+                if (!Directory.Exists(bundlePath))
+                    continue;
+
+                var detectedVersion = TryReadVst3Version(bundlePath) ?? "detectado";
+                installed[plugin.Id] = new InstalledPluginRecord
+                {
+                    Id = plugin.Id,
+                    Version = detectedVersion,
+                    Vst3BundleName = plugin.Vst3BundleName,
+                    InstalledAtUtc = DateTime.UtcNow.ToString("O")
+                };
+            }
+        }
+
+        return installed;
+    }
+
+    private static string? TryReadVst3Version(string bundlePath)
+    {
+        try
+        {
+            var innerDir = Path.Combine(bundlePath, "Contents", "x86_64-win");
+            var binary = Directory.Exists(innerDir)
+                ? Directory.GetFiles(innerDir, "*.vst3").FirstOrDefault()
+                : null;
+            if (binary is null)
+                return null;
+
+            var info = System.Diagnostics.FileVersionInfo.GetVersionInfo(binary);
+            if (info.ProductMajorPart > 0 || info.ProductMinorPart > 0 || info.ProductBuildPart > 0)
+                return $"{info.ProductMajorPart}.{info.ProductMinorPart}.{info.ProductBuildPart}";
+            if (info.FileMajorPart > 0 || info.FileMinorPart > 0 || info.FileBuildPart > 0)
+                return $"{info.FileMajorPart}.{info.FileMinorPart}.{info.FileBuildPart}";
+        }
+        catch
+        {
+            // best effort
+        }
+        return null;
+    }
+
     public async Task<UpdaterResponse> InstallOrUpdateAsync(string pluginId, CancellationToken ct)
     {
         if (string.IsNullOrWhiteSpace(pluginId))
@@ -186,13 +252,25 @@ public sealed class PluginInstaller(ILogger<PluginInstaller> logger)
         try
         {
             var installed = LoadInstalled();
-            if (!installed.TryGetValue(pluginId, out var record))
-                return new UpdaterResponse { Ok = false, Message = $"Plugin '{pluginId}' no está registrado como instalado." };
+            string? bundleName = installed.TryGetValue(pluginId, out var record) ? record.Vst3BundleName : null;
 
-            if (!SecurityPolicy.IsSafeVst3BundleName(record.Vst3BundleName))
+            if (bundleName is null)
+            {
+                using var http = CreateSafeHttpClient();
+                var manifestJson = await DownloadStringWithPolicyAsync(http, HubConstants.ManifestUrl, ct);
+                var manifest = JsonSerializer.Deserialize<PluginManifest>(manifestJson, PluginManifest.JsonOptions);
+                bundleName = manifest?.Plugins
+                    .FirstOrDefault(p => p.Id.Equals(pluginId, StringComparison.OrdinalIgnoreCase))
+                    ?.Vst3BundleName;
+            }
+
+            if (string.IsNullOrWhiteSpace(bundleName))
+                return new UpdaterResponse { Ok = false, Message = $"Plugin '{pluginId}' no encontrado." };
+
+            if (!SecurityPolicy.IsSafeVst3BundleName(bundleName))
                 return new UpdaterResponse { Ok = false, Message = "Nombre de bundle VST3 no permitido." };
 
-            var targetBundle = Path.Combine(HubConstants.Vst3CommonDir, record.Vst3BundleName);
+            var targetBundle = Path.Combine(HubConstants.Vst3CommonDir, bundleName);
             if (!SecurityPolicy.IsPathInsideDirectory(targetBundle, HubConstants.Vst3CommonDir))
                 return new UpdaterResponse { Ok = false, Message = "Ruta destino inválida." };
 
@@ -205,7 +283,7 @@ public sealed class PluginInstaller(ILogger<PluginInstaller> logger)
             return new UpdaterResponse
             {
                 Ok = true,
-                Message = $"{record.Vst3BundleName} desinstalado.",
+                Message = $"{bundleName} desinstalado.",
                 Installed = installed
             };
         }

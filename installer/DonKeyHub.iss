@@ -3,7 +3,7 @@
 ; Después, los usuarios estándar instalan y actualizan plugins desde Don-Key Hub sin clave.
 
 #ifndef AppVersion
-  #define AppVersion "1.0.1"
+  #define AppVersion "1.0.2"
 #endif
 #ifndef AppDir
   #define AppDir "..\publish\app"

@@ -57,20 +57,24 @@ public sealed class PluginCardViewModel : INotifyPropertyChanged
 
     public bool IsInstalled => !string.IsNullOrWhiteSpace(InstalledVersion);
 
-    public bool HasUpdate => IsInstalled && IsNewerVersion(LatestVersion, InstalledVersion!);
+    public bool IsDetectedOnly => string.Equals(InstalledVersion, "detectado", StringComparison.OrdinalIgnoreCase);
+
+    public bool HasUpdate => IsInstalled && !IsDetectedOnly && IsNewerVersion(LatestVersion, InstalledVersion!);
 
     public bool NeedsPrimaryAccent => HasUpdate;
 
-    public bool CanAct => !IsBusy && (!IsInstalled || HasUpdate);
+    public bool CanAct => !IsBusy && (!IsInstalled || HasUpdate || IsDetectedOnly);
 
     public string ActionLabel =>
         IsBusy ? "Procesando..." :
         HasUpdate ? "Actualizar" :
+        IsDetectedOnly ? "Reinstalar" :
         IsInstalled ? "Al día" :
         "Instalar";
 
     public string VersionSummary =>
         HasUpdate ? $"Instalada v{InstalledVersion}  →  Disponible v{LatestVersion}" :
+        IsDetectedOnly ? $"Instalado (detectado en VST3) · Disponible v{LatestVersion}" :
         IsInstalled ? $"Instalada v{InstalledVersion} · Actualizado" :
         $"v{LatestVersion} · No instalado";
 
