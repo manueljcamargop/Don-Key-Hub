@@ -22,6 +22,12 @@ public sealed class PluginManifest
         PropertyNameCaseInsensitive = true,
         WriteIndented = true
     };
+
+    public static readonly JsonSerializerOptions CompactJsonOptions = new()
+    {
+        PropertyNameCaseInsensitive = true,
+        WriteIndented = false
+    };
 }
 
 public sealed class PluginEntry

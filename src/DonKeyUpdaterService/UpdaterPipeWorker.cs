@@ -80,7 +80,7 @@ public sealed class UpdaterPipeWorker(PluginInstaller installer, ILogger<Updater
             UpdaterRequest? request = null;
             try
             {
-                request = JsonSerializer.Deserialize<UpdaterRequest>(line, PluginManifest.JsonOptions);
+                request = JsonSerializer.Deserialize<UpdaterRequest>(line, PluginManifest.CompactJsonOptions);
             }
             catch (JsonException)
             {
@@ -104,7 +104,7 @@ public sealed class UpdaterPipeWorker(PluginInstaller installer, ILogger<Updater
                 };
         }
 
-        var json = JsonSerializer.Serialize(response, PluginManifest.JsonOptions);
+        var json = JsonSerializer.Serialize(response, PluginManifest.CompactJsonOptions);
         await writer.WriteLineAsync(json);
     }
 }

@@ -26,19 +26,23 @@ public sealed class UpdaterClient
             };
             using var reader = new StreamReader(client, Encoding.UTF8, detectEncodingFromByteOrderMarks: false, bufferSize: 4096, leaveOpen: true);
 
-            var payload = JsonSerializer.Serialize(request, PluginManifest.JsonOptions);
+            var payload = JsonSerializer.Serialize(request, PluginManifest.CompactJsonOptions);
             await writer.WriteLineAsync(payload);
 
             var line = await reader.ReadLineAsync(ct);
             if (string.IsNullOrWhiteSpace(line))
                 return new UpdaterResponse { Ok = false, Message = "Sin respuesta del servicio." };
 
-            return JsonSerializer.Deserialize<UpdaterResponse>(line, PluginManifest.JsonOptions)
+            return JsonSerializer.Deserialize<UpdaterResponse>(line, PluginManifest.CompactJsonOptions)
                    ?? new UpdaterResponse { Ok = false, Message = "Respuesta inválida del servicio." };
         }
         catch (TimeoutException)
         {
             return new UpdaterResponse { Ok = false, Message = "El servicio DonKeyUpdaterService no está activo." };
+        }
+        catch (JsonException ex)
+        {
+            return new UpdaterResponse { Ok = false, Message = $"Respuesta JSON inválida del servicio: {ex.Message}" };
         }
         catch (IOException ex)
         {
