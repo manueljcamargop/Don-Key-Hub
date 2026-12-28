@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Don-Key Hub</AssemblyName>
+    <RootNamespace>DonKeyHub.App</RootNamespace>
+    <Product>Don-Key Hub</Product>
+    <Company>Don-Key Audio</Company>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DonKeyHub.Core\DonKeyHub.Core.csproj" />
+  </ItemGroup>
+</Project>

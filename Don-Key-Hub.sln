@@ -9,6 +9,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DonKeyHub.Core", "src\DonKe
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DonKeyUpdaterService", "src\DonKeyUpdaterService\DonKeyUpdaterService.csproj", "{C00FD832-F2E0-4BB7-A244-CFD7258A453E}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DonKeyHub.App", "src\DonKeyHub.App\DonKeyHub.App.csproj", "{44C01A7F-78BD-4B9B-B74E-10FBBF17F582}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -43,6 +45,18 @@ Global
 		{C00FD832-F2E0-4BB7-A244-CFD7258A453E}.Release|x64.Build.0 = Release|Any CPU
 		{C00FD832-F2E0-4BB7-A244-CFD7258A453E}.Release|x86.ActiveCfg = Release|Any CPU
 		{C00FD832-F2E0-4BB7-A244-CFD7258A453E}.Release|x86.Build.0 = Release|Any CPU
+		{44C01A7F-78BD-4B9B-B74E-10FBBF17F582}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{44C01A7F-78BD-4B9B-B74E-10FBBF17F582}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{44C01A7F-78BD-4B9B-B74E-10FBBF17F582}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{44C01A7F-78BD-4B9B-B74E-10FBBF17F582}.Debug|x64.Build.0 = Debug|Any CPU
+		{44C01A7F-78BD-4B9B-B74E-10FBBF17F582}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{44C01A7F-78BD-4B9B-B74E-10FBBF17F582}.Debug|x86.Build.0 = Debug|Any CPU
+		{44C01A7F-78BD-4B9B-B74E-10FBBF17F582}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{44C01A7F-78BD-4B9B-B74E-10FBBF17F582}.Release|Any CPU.Build.0 = Release|Any CPU
+		{44C01A7F-78BD-4B9B-B74E-10FBBF17F582}.Release|x64.ActiveCfg = Release|Any CPU
+		{44C01A7F-78BD-4B9B-B74E-10FBBF17F582}.Release|x64.Build.0 = Release|Any CPU
+		{44C01A7F-78BD-4B9B-B74E-10FBBF17F582}.Release|x86.ActiveCfg = Release|Any CPU
+		{44C01A7F-78BD-4B9B-B74E-10FBBF17F582}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -50,5 +64,6 @@ Global
 	GlobalSection(NestedProjects) = preSolution
 		{F175B5AB-7B1B-4D8A-A003-5DA2A018D6C3} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 		{C00FD832-F2E0-4BB7-A244-CFD7258A453E} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
+		{44C01A7F-78BD-4B9B-B74E-10FBBF17F582} = {827E0CD3-B72D-47B6-A68D-7590B98EB39B}
 	EndGlobalSection
 EndGlobal
