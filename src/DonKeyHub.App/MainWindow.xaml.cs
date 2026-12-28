@@ -20,7 +20,6 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
-        Resources["BooleanToVisibilityConverter"] = new BooleanToVisibilityConverter();
         Loaded += async (_, _) => await RefreshAllAsync();
     }
 
