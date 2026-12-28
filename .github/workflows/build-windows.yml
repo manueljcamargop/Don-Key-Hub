@@ -1,0 +1,116 @@
+name: Build Don-Key Hub (Windows x64)
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF -like 'refs/tags/v*') {
+            $v = $env:GITHUB_REF_NAME.TrimStart('v')
+          } else {
+            [xml]$proj = Get-Content src/DonKeyHub.App/DonKeyHub.App.csproj
+            $v = $proj.Project.PropertyGroup.Version | Select-Object -First 1
+          }
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          Write-Host "Building version $v"
+
+      - name: Publish Don-Key Hub UI (win-x64 self-contained)
+        run: >
+          dotnet publish src/DonKeyHub.App/DonKeyHub.App.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:Version=${{ steps.ver.outputs.version }}
+          -o publish/app
+
+      - name: Publish DonKeyUpdaterService (win-x64 self-contained)
+        run: >
+          dotnet publish src/DonKeyUpdaterService/DonKeyUpdaterService.csproj
+          -c Release -r win-x64 --self-contained true
+          -p:Version=${{ steps.ver.outputs.version }}
+          -o publish/service
+
+      - name: Build Windows Installer (.exe) with Inno Setup
+        shell: bash
+        run: |
+          ISCC="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
+          if [ ! -f "$ISCC" ]; then choco install innosetup -y --no-progress; fi
+          mkdir -p dist
+          "$ISCC" //Q \
+            "//DAppVersion=${{ steps.ver.outputs.version }}" \
+            "//DAppDir=$GITHUB_WORKSPACE\\publish\\app" \
+            "//DServiceDir=$GITHUB_WORKSPACE\\publish\\service" \
+            "//DOutputDir=$GITHUB_WORKSPACE\\dist" \
+            installer/DonKeyHub.iss
+          ls -lh dist
+
+      - name: Compute SHA-256
+        shell: pwsh
+        run: |
+          Get-ChildItem dist -Filter "*.exe" | ForEach-Object {
+            $hash = (Get-FileHash -Path $_.FullName -Algorithm SHA256).Hash.ToLower()
+            "$hash  $($_.Name)" | Set-Content -NoNewline "$($_.FullName).sha256"
+          }
+          Get-ChildItem dist
+
+      - name: Upload Unsigned Installer Artifact (for testing / SignPath)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Don-Key-Hub-Windows-x64-Instalador
+          path: dist/
+          if-no-files-found: error
+
+      # Se activa automáticamente cuando SignPath.io apruebe el repo y configures:
+      #   Variables: SIGNPATH_ENABLED=true, SIGNPATH_ORG_ID, SIGNPATH_PROJECT_SLUG, SIGNPATH_POLICY_SLUG
+      #   Secret:    SIGNPATH_API_TOKEN
+      - name: Sign installer with SignPath.io
+        if: vars.SIGNPATH_ENABLED == 'true' && startsWith(github.ref, 'refs/tags/v')
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORG_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_POLICY_SLUG }}
+          github-artifact-name: Don-Key-Hub-Windows-x64-Instalador
+          wait-for-completion: true
+          output-artifact-directory: dist-signed
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          DIR="dist"
+          if [ -d "dist-signed" ] && [ -n "$(ls -A dist-signed 2>/dev/null)" ]; then
+            DIR="dist-signed"
+          fi
+          if gh release view "$TAG" --repo "${GITHUB_REPOSITORY}" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$DIR"/* --repo "${GITHUB_REPOSITORY}" --clobber
+          else
+            gh release create "$TAG" "$DIR"/* \
+              --repo "${GITHUB_REPOSITORY}" \
+              --title "Don-Key Hub ${TAG} (Windows x64)" \
+              --generate-notes
+          fi
