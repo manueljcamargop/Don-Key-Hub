@@ -104,16 +104,16 @@
       "category": "Instrument",
       "repository": "manueljcamargop/Don-Key-Piano",
       "vst3BundleName": "Don-Key Piano.vst3",
-      "latestVersion": "0.2.0",
+      "latestVersion": "0.3.0",
       "windows": {
-        "vst3ZipUrl": "https://github.com/manueljcamargop/Don-Key-Piano/releases/download/v0.2.0/Don-Key-Piano-0.2.0-Windows-x64-VST3.zip",
-        "sha256Url": "https://github.com/manueljcamargop/Don-Key-Piano/releases/download/v0.2.0/Don-Key-Piano-0.2.0-Windows-x64-VST3.zip.sha256",
+        "vst3ZipUrl": "https://github.com/manueljcamargop/Don-Key-Piano/releases/download/v0.3.0/Don-Key-Piano-0.3.0-Windows-x64-VST3.zip",
+        "sha256Url": "https://github.com/manueljcamargop/Don-Key-Piano/releases/download/v0.3.0/Don-Key-Piano-0.3.0-Windows-x64-VST3.zip.sha256",
         "sha256": ""
       },
-      "changelog": "Piano acústico Studio Grand C5 (Accurate-Salamander / Salamander V3), Kawai Upright KW y Concert Grand D (bitKlavier).",
+      "changelog": "Studio Grand C5 (Accurate-Salamander V6 / Salamander V3), Kawai Upright KW y Concert Grand D (bitKlavier) con aviso de RAM y créditos completos.",
       "linux": {
-        "archiveUrl": "https://github.com/manueljcamargop/Don-Key-Piano/releases/download/v0.2.0/Don-Key-Piano-0.2.0-Linux-x64-VST3.tar.gz",
-        "sha256Url": "https://github.com/manueljcamargop/Don-Key-Piano/releases/download/v0.2.0/Don-Key-Piano-0.2.0-Linux-x64-VST3.tar.gz.sha256",
+        "archiveUrl": "https://github.com/manueljcamargop/Don-Key-Piano/releases/download/v0.3.0/Don-Key-Piano-0.3.0-Linux-x64-VST3.tar.gz",
+        "sha256Url": "https://github.com/manueljcamargop/Don-Key-Piano/releases/download/v0.3.0/Don-Key-Piano-0.3.0-Linux-x64-VST3.tar.gz.sha256",
         "sha256": ""
       },
       "samplePacks": [
