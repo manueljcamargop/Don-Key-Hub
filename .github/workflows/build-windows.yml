@@ -112,5 +112,6 @@ jobs:
             gh release create "$TAG" "$DIR"/* \
               --repo "${GITHUB_REPOSITORY}" \
               --title "Don-Key Hub ${TAG} (Windows x64)" \
-              --generate-notes
+              --generate-notes \
+              || gh release upload "$TAG" "$DIR"/* --repo "${GITHUB_REPOSITORY}" --clobber
           fi

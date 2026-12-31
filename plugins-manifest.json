@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-28",
+  "updatedAt": "2026-12-31",
   "publisher": "Don-Key Audio (Manuel Camargo)",
   "plugins": [
     {
@@ -110,12 +110,66 @@
         "sha256Url": "https://github.com/manueljcamargop/Don-Key-Piano/releases/download/v0.2.0/Don-Key-Piano-0.2.0-Windows-x64-VST3.zip.sha256",
         "sha256": ""
       },
-      "changelog": "Piano acústico Salamander Grand & Upright KW (Windows x64 VST3).",
+      "changelog": "Piano acústico Studio Grand C5 (Accurate-Salamander / Salamander V3), Kawai Upright KW y Concert Grand D (bitKlavier).",
       "linux": {
         "archiveUrl": "https://github.com/manueljcamargop/Don-Key-Piano/releases/download/v0.2.0/Don-Key-Piano-0.2.0-Linux-x64-VST3.tar.gz",
         "sha256Url": "https://github.com/manueljcamargop/Don-Key-Piano/releases/download/v0.2.0/Don-Key-Piano-0.2.0-Linux-x64-VST3.tar.gz.sha256",
         "sha256": ""
-      }
+      },
+      "samplePacks": [
+        {
+          "id": "upright-kw",
+          "name": "Kawai Upright KW",
+          "url": "https://freepats.zenvoid.org/Piano/UprightPianoKW/UprightPianoKW-SFZ+FLAC-20220221.7z",
+          "targetSubdir": "",
+          "detectPath": "UprightPianoKW",
+          "detectPattern": "*Upright*",
+          "sha256": "",
+          "sha1": "",
+          "generateSfz": "",
+          "sizeMb": 32,
+          "license": "CC0 1.0"
+        },
+        {
+          "id": "salamander-v3",
+          "name": "Salamander Grand V3",
+          "url": "https://freepats.zenvoid.org/Piano/SalamanderGrandPiano/SalamanderGrandPiano-SFZ+FLAC-V3+20200602.tar.gz",
+          "targetSubdir": "",
+          "detectPath": "SalamanderGrandPiano",
+          "detectPattern": "SalamanderGrandPiano*",
+          "sha256": "",
+          "sha1": "",
+          "generateSfz": "",
+          "sizeMb": 707,
+          "license": "CC-BY 3.0"
+        },
+        {
+          "id": "accurate-salamander-v6",
+          "name": "Accurate-Salamander V6.3a",
+          "url": "https://archive.org/download/httpswww.ir.isas.jaxa.jpcyamauchaccuratesalamander/AccurateSalamanderGrandPianoV6.3a_48khz24bit_flac.zip",
+          "targetSubdir": "AccurateSalamanderGrandPiano",
+          "detectPath": "AccurateSalamanderGrandPiano/sfz_daw",
+          "detectPattern": "",
+          "sha256": "",
+          "sha1": "bfe169be5302601a77bc318388926bf4ea80bc6a",
+          "generateSfz": "",
+          "sizeMb": 754,
+          "license": "CC-BY 3.0"
+        },
+        {
+          "id": "bitklavier-grand",
+          "name": "Concert Grand D (bitKlavier)",
+          "url": "https://archive.org/download/bitKlavierGrand_StageLidORTF_44k16b/bitKlavierGrand_StageLidORTF_44k16b.zip",
+          "targetSubdir": "bitKlavierGrand",
+          "detectPath": "bitKlavierGrand/bitKlavierGrand.sfz",
+          "detectPattern": "",
+          "sha256": "",
+          "sha1": "b1b6014c564b1ac4d4f6823b16d802c7bd3b0a3d",
+          "generateSfz": "bitklavier",
+          "sizeMb": 923,
+          "license": "CC-BY 4.0"
+        }
+      ]
     },
     {
       "id": "don-key-drums",

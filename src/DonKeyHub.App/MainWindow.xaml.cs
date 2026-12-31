@@ -37,6 +37,7 @@ public partial class MainWindow : Window
         UpdateServiceBadge(serviceOnline);
 
         Dictionary<string, InstalledPluginRecord> installed = ping.Installed ?? new(StringComparer.OrdinalIgnoreCase);
+        var installedSampleIds = ping.InstalledSamplePackIds ?? [];
 
         try
         {
@@ -45,7 +46,7 @@ public partial class MainWindow : Window
             foreach (var entry in manifest.Plugins)
             {
                 installed.TryGetValue(entry.Id, out var rec);
-                _allPlugins.Add(new PluginCardViewModel(entry, rec?.Version));
+                _allPlugins.Add(new PluginCardViewModel(entry, rec?.Version, installedSampleIds));
             }
 
             UpdateUpdatesBadge();
@@ -213,6 +214,50 @@ public partial class MainWindow : Window
         }
     }
 
+    private async void InstallSamplesButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { Tag: PluginCardViewModel vm } || !vm.HasSamplePacks) return;
+
+        var packLines = string.Join("\n", vm.Entry.SamplePacks.Select(p => $"• {p.Name} (~{p.SizeMb} MB · {p.License})"));
+        var confirm = MessageBox.Show(
+            this,
+            $"Se descargarán e instalarán los bancos faltantes de {vm.Name} (~{vm.TotalSamplesSizeText} en total si no tienes ninguno):\n\n" +
+            $"{packLines}\n\n" +
+            $"Destino: {HubConstants.PianoSamplesDir}\n" +
+            "Aviso: Concert Grand D (bitKlavier) consume mucha más RAM al cargarse (1–2+ GB).\n\n" +
+            "¿Continuar?",
+            "Descargar samples — Don-Key Hub",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Information);
+        if (confirm != MessageBoxResult.Yes) return;
+
+        vm.IsSamplesBusy = true;
+        FooterStatusText.Text = $"Descargando samples de {vm.Name} (puede tardar varios minutos)...";
+        try
+        {
+            var res = await _updaterClient.SendAsync(new UpdaterRequest
+            {
+                Command = UpdaterCommand.InstallSamples,
+                PluginId = vm.Id
+            }, connectTimeoutMs: 5000);
+
+            if (res.InstalledSamplePackIds is not null)
+                vm.UpdateInstalledSamplePackIds(res.InstalledSamplePackIds);
+
+            FooterStatusText.Text = res.Message;
+            MessageBox.Show(
+                this,
+                res.Message,
+                "Don-Key Hub",
+                MessageBoxButton.OK,
+                res.Ok ? MessageBoxImage.Information : MessageBoxImage.Warning);
+        }
+        finally
+        {
+            vm.IsSamplesBusy = false;
+        }
+    }
+
     private void ChangelogButton_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not Button { Tag: PluginCardViewModel vm }) return;
@@ -231,6 +276,7 @@ public partial class MainWindow : Window
         MessageBox.Show(
             this,
             $"Carpeta VST3: {HubConstants.Vst3CommonDir}\n" +
+            $"Samples de Piano: {HubConstants.PianoSamplesDir}\n" +
             $"Servicio: {HubConstants.ServiceName}\n" +
             $"Manifiesto: {HubConstants.ManifestUrl}",
             "Ajustes — Don-Key Hub",

@@ -51,7 +51,7 @@ public sealed class PluginInstaller(ILogger<PluginInstaller> logger)
         File.Move(tmp, HubConstants.InstalledDbPath, overwrite: true);
     }
 
-    public async Task<Dictionary<string, InstalledPluginRecord>> GetStatusAsync(CancellationToken ct)
+    public async Task<(Dictionary<string, InstalledPluginRecord> Installed, List<string> InstalledSamplePackIds)> GetStatusAsync(CancellationToken ct)
     {
         var installed = LoadInstalled();
         PluginManifest? manifest = null;
@@ -90,7 +90,8 @@ public sealed class PluginInstaller(ILogger<PluginInstaller> logger)
             }
         }
 
-        return installed;
+        var samplePackIds = SamplePackSupport.DetectInstalledSamplePackIds(manifest);
+        return (installed, samplePackIds);
     }
 
     private static string? TryReadVst3Version(string bundlePath)
@@ -300,6 +301,163 @@ public sealed class PluginInstaller(ILogger<PluginInstaller> logger)
         {
             _operationLock.Release();
         }
+    }
+
+    public async Task<UpdaterResponse> InstallSamplesAsync(string pluginId, CancellationToken ct)
+    {
+        if (string.IsNullOrWhiteSpace(pluginId))
+            return new UpdaterResponse { Ok = false, Message = "Falta pluginId." };
+
+        await _operationLock.WaitAsync(ct);
+        string? tempRoot = null;
+        try
+        {
+            using var metaHttp = CreateSafeHttpClient();
+            var manifestJson = await DownloadStringWithPolicyAsync(metaHttp, HubConstants.ManifestUrl, ct);
+            var manifest = JsonSerializer.Deserialize<PluginManifest>(manifestJson, PluginManifest.JsonOptions);
+            var plugin = manifest?.Plugins.FirstOrDefault(p => p.Id.Equals(pluginId, StringComparison.OrdinalIgnoreCase));
+            if (plugin is null)
+                return new UpdaterResponse { Ok = false, Message = $"Plugin '{pluginId}' no encontrado en el manifiesto." };
+            if (plugin.SamplePacks.Count == 0)
+                return new UpdaterResponse { Ok = false, Message = $"{plugin.Name} no tiene bancos de samples configurados." };
+
+            Directory.CreateDirectory(HubConstants.PianoSamplesDir);
+            var installedIds = SamplePackSupport.LoadInstalledSampleIds();
+
+            using var sampleHttp = CreateSafeHttpClient();
+            sampleHttp.Timeout = TimeSpan.FromMinutes(60);
+
+            var downloadedCount = 0;
+            var skippedCount = 0;
+
+            foreach (var pack in plugin.SamplePacks)
+            {
+                if (SamplePackSupport.IsSamplePackInstalledOnDisk(pack, HubConstants.PianoSamplesDir))
+                {
+                    installedIds.Add(pack.Id);
+                    skippedCount++;
+                    continue;
+                }
+
+                if (!SecurityPolicy.IsAllowedSampleUrl(pack.Url))
+                    return new UpdaterResponse { Ok = false, Message = $"URL de samples rechazada por política de seguridad: {pack.Name}" };
+                if (!SecurityPolicy.IsSafeRelativeSubdir(pack.TargetSubdir))
+                    return new UpdaterResponse { Ok = false, Message = $"Carpeta destino inválida para {pack.Name}." };
+
+                tempRoot = Path.Combine(Path.GetTempPath(), "DonKeyHubSamples", Guid.NewGuid().ToString("N"));
+                Directory.CreateDirectory(tempRoot);
+
+                var fileName = Path.GetFileName(new Uri(pack.Url).AbsolutePath);
+                if (string.IsNullOrWhiteSpace(fileName))
+                    fileName = $"{pack.Id}.zip";
+                var archivePath = Path.Combine(tempRoot, fileName);
+
+                logger.LogInformation("Downloading sample pack {Pack} ({Size} MB)...", pack.Name, pack.SizeMb);
+                await DownloadSampleFileWithPolicyAsync(sampleHttp, pack.Url, archivePath, ct);
+
+                var expectedSha256 = SecurityPolicy.ExtractSha256FromText(pack.Sha256);
+                if (expectedSha256 is not null)
+                {
+                    var actual = await SecurityPolicy.ComputeFileSha256Async(archivePath, ct);
+                    if (!actual.Equals(expectedSha256, StringComparison.OrdinalIgnoreCase))
+                        return new UpdaterResponse { Ok = false, Message = $"Verificación SHA-256 fallida para {pack.Name}." };
+                }
+                else
+                {
+                    var expectedSha1 = SecurityPolicy.ExtractSha1FromText(pack.Sha1);
+                    if (expectedSha1 is not null)
+                    {
+                        var actual = await SecurityPolicy.ComputeFileSha1Async(archivePath, ct);
+                        if (!actual.Equals(expectedSha1, StringComparison.OrdinalIgnoreCase))
+                            return new UpdaterResponse { Ok = false, Message = $"Verificación SHA-1 fallida para {pack.Name}." };
+                    }
+                }
+
+                var targetDir = string.IsNullOrEmpty(pack.TargetSubdir)
+                    ? HubConstants.PianoSamplesDir
+                    : Path.Combine(HubConstants.PianoSamplesDir, pack.TargetSubdir.Replace('/', Path.DirectorySeparatorChar));
+
+                if (!string.IsNullOrEmpty(pack.TargetSubdir) &&
+                    !SecurityPolicy.IsPathInsideDirectory(targetDir, HubConstants.PianoSamplesDir))
+                    return new UpdaterResponse { Ok = false, Message = $"Ruta destino inválida para {pack.Name}." };
+
+                logger.LogInformation("Extracting sample pack {Pack} into {Target}...", pack.Name, targetDir);
+                SamplePackSupport.ExtractArchiveSafely(archivePath, targetDir);
+
+                if (pack.GenerateSfz.Equals("bitklavier", StringComparison.OrdinalIgnoreCase))
+                {
+                    var sfzOut = Path.Combine(targetDir, "bitKlavierGrand.sfz");
+                    var regions = BitKlavierSfzGenerator.Generate(targetDir, sfzOut);
+                    logger.LogInformation("Generated {Sfz} ({Regions} regions).", sfzOut, regions);
+                }
+
+                installedIds.Add(pack.Id);
+                SamplePackSupport.SaveInstalledSampleIds(installedIds);
+                downloadedCount++;
+
+                try { Directory.Delete(tempRoot, recursive: true); } catch { /* best effort */ }
+                tempRoot = null;
+            }
+
+            SamplePackSupport.SaveInstalledSampleIds(installedIds);
+            var detected = SamplePackSupport.DetectInstalledSamplePackIds(manifest);
+            var msg = downloadedCount > 0
+                ? $"Samples de {plugin.Name} listos ({downloadedCount} descargados, {skippedCount} ya instalados) en {HubConstants.PianoSamplesDir}."
+                : $"Todos los samples de {plugin.Name} ya estaban instalados en {HubConstants.PianoSamplesDir}.";
+
+            return new UpdaterResponse
+            {
+                Ok = true,
+                Message = msg,
+                Installed = LoadInstalled(),
+                InstalledSamplePackIds = detected
+            };
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Error installing samples for {PluginId}", pluginId);
+            return new UpdaterResponse { Ok = false, Message = $"Error descargando samples: {ex.Message}" };
+        }
+        finally
+        {
+            if (tempRoot is not null && Directory.Exists(tempRoot))
+            {
+                try { Directory.Delete(tempRoot, recursive: true); } catch { /* best effort */ }
+            }
+            _operationLock.Release();
+        }
+    }
+
+    private static async Task<HttpResponseMessage> SendSampleWithSafeRedirectsAsync(HttpClient http, string url, CancellationToken ct)
+    {
+        if (!SecurityPolicy.IsAllowedSampleUrl(url))
+            throw new InvalidOperationException("URL de samples no permitida.");
+
+        var current = new Uri(url);
+        for (var i = 0; i < 8; i++)
+        {
+            var response = await http.GetAsync(current, HttpCompletionOption.ResponseHeadersRead, ct);
+            if ((int)response.StatusCode is >= 300 and < 400 && response.Headers.Location is { } location)
+            {
+                var next = location.IsAbsoluteUri ? location : new Uri(current, location);
+                response.Dispose();
+                if (!SecurityPolicy.IsAllowedSampleRedirectHost(next))
+                    throw new InvalidOperationException($"Redirección de samples no permitida hacia {next.Host}.");
+                current = next;
+                continue;
+            }
+            response.EnsureSuccessStatusCode();
+            return response;
+        }
+        throw new InvalidOperationException("Demasiadas redirecciones al descargar samples.");
+    }
+
+    private static async Task DownloadSampleFileWithPolicyAsync(HttpClient http, string url, string destinationPath, CancellationToken ct)
+    {
+        using var response = await SendSampleWithSafeRedirectsAsync(http, url, ct);
+        await using var source = await response.Content.ReadAsStreamAsync(ct);
+        await using var dest = File.Create(destinationPath);
+        await source.CopyToAsync(dest, ct);
     }
 
     private static async Task<HttpResponseMessage> SendWithSafeRedirectsAsync(HttpClient http, string url, CancellationToken ct)

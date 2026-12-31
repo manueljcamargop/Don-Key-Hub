@@ -56,5 +56,6 @@ jobs:
             gh release create "$TAG" dist/* \
               --repo "${GITHUB_REPOSITORY}" \
               --title "Don-Key Hub ${TAG}" \
-              --generate-notes
+              --generate-notes \
+              || gh release upload "$TAG" dist/* --repo "${GITHUB_REPOSITORY}" --clobber
           fi

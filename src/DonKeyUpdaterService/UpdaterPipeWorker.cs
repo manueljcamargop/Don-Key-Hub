@@ -92,19 +92,27 @@ public sealed class UpdaterPipeWorker(PluginInstaller installer, ILogger<Updater
                 : request.Command switch
                 {
                     UpdaterCommand.Ping => new UpdaterResponse { Ok = true, Message = "pong" },
-                    UpdaterCommand.Status => new UpdaterResponse
-                    {
-                        Ok = true,
-                        Message = "ok",
-                        Installed = await installer.GetStatusAsync(ct)
-                    },
+                    UpdaterCommand.Status => await HandleStatusAsync(ct),
                     UpdaterCommand.InstallOrUpdate => await installer.InstallOrUpdateAsync(request.PluginId ?? string.Empty, ct),
                     UpdaterCommand.Uninstall => await installer.UninstallAsync(request.PluginId ?? string.Empty, ct),
+                    UpdaterCommand.InstallSamples => await installer.InstallSamplesAsync(request.PluginId ?? string.Empty, ct),
                     _ => new UpdaterResponse { Ok = false, Message = "Comando no soportado." }
                 };
         }
 
         var json = JsonSerializer.Serialize(response, PluginManifest.CompactJsonOptions);
         await writer.WriteLineAsync(json);
+    }
+
+    private async Task<UpdaterResponse> HandleStatusAsync(CancellationToken ct)
+    {
+        var (installed, sampleIds) = await installer.GetStatusAsync(ct);
+        return new UpdaterResponse
+        {
+            Ok = true,
+            Message = "ok",
+            Installed = installed,
+            InstalledSamplePackIds = sampleIds
+        };
     }
 }

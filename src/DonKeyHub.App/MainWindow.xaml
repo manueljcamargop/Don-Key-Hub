@@ -136,6 +136,13 @@
                                                     Padding="12,8" FontSize="12" Margin="0,0,8,0"
                                                     Visibility="{Binding IsInstalled, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}"
                                                     Click="UninstallButton_Click"/>
+                                            <Button Content="{Binding SamplesActionLabel}" Tag="{Binding}"
+                                                    Style="{StaticResource SecondaryButton}"
+                                                    ToolTip="{Binding SamplesTooltip}"
+                                                    IsEnabled="{Binding CanInstallSamples}"
+                                                    Padding="12,8" FontSize="12" MinWidth="112" Margin="0,0,8,0"
+                                                    Visibility="{Binding HasSamplePacks, Converter={StaticResource BooleanToVisibilityConverter}, FallbackValue=Collapsed}"
+                                                    Click="InstallSamplesButton_Click"/>
                                             <Button Content="{Binding ActionLabel}" Tag="{Binding}"
                                                     IsEnabled="{Binding CanAct}"
                                                     MinWidth="112"

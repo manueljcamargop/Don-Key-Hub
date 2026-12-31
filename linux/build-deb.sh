@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="${1:-1.0.6}"
+VERSION="${1:-1.0.7}"
 PKG_NAME="don-key-hub"
 ARCH="amd64"
 WORK="$(mktemp -d)"
@@ -45,11 +45,11 @@ Version: ${VERSION}
 Section: sound
 Priority: optional
 Architecture: ${ARCH}
-Depends: python3, python3-pyqt6
+Depends: python3, python3-pyqt6, 7zip | p7zip-full
 Maintainer: Manuel Camargo <don-key-audio@users.noreply.github.com>
 Description: Don-Key Hub - Instalador y actualizador de plugins VST3 para Linux
  Instala, actualiza y desinstala los plugins VST3 de Don-Key Audio en ~/.vst3/
- sin necesidad de sudo, verificando hash SHA-256 desde GitHub Releases.
+ verificando hash SHA-256 desde GitHub Releases y bancos de samples de piano.
 EOF
 
 mkdir -p "$ROOT_DIR/dist"
