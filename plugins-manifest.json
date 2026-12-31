@@ -15,7 +15,12 @@
         "sha256Url": "https://github.com/manueljcamargop/OpenProEQ/releases/download/v1.0.0/Don-Key-EQ-1.0.0-Windows-x64-VST3.zip.sha256",
         "sha256": ""
       },
-      "changelog": "Ecualizador paramétrico estilo Pro-Q con analizador FFT (Windows x64 VST3)."
+      "changelog": "Ecualizador paramétrico estilo Pro-Q con analizador FFT (Windows x64 VST3).",
+      "linux": {
+        "archiveUrl": "https://github.com/manueljcamargop/OpenProEQ/releases/download/v1.0.0/Don-Key-EQ-1.0.0-Linux-x64-VST3.tar.gz",
+        "sha256Url": "https://github.com/manueljcamargop/OpenProEQ/releases/download/v1.0.0/Don-Key-EQ-1.0.0-Linux-x64-VST3.tar.gz.sha256",
+        "sha256": ""
+      }
     },
     {
       "id": "don-key-opto-comp",
