@@ -40,7 +40,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-APP_VERSION = "1.0.3"
+APP_VERSION = "1.0.4"
 MANIFEST_URL = "https://raw.githubusercontent.com/manueljcamargop/Don-Key-Hub/main/plugins-manifest.json"
 ALLOWED_PREFIXES = (
     "https://github.com/manueljcamargop/",
@@ -514,7 +514,7 @@ class DonKeyHubWindow(QMainWindow):
         top_layout.addWidget(title_lbl)
         top_layout.addStretch()
 
-        pill = QLabel("● Sin sudo · ~/.vst3/")
+        pill = QLabel("● Listo")
         pill.setObjectName("StatusPill")
         top_layout.addWidget(pill)
         top_layout.addSpacing(10)
@@ -815,8 +815,7 @@ class DonKeyHubWindow(QMainWindow):
             "Ajustes — Don-Key Hub",
             f"Carpeta VST3: {VST3_USER_DIR}\n"
             f"Base local: {INSTALLED_DB}\n"
-            f"Manifiesto: {MANIFEST_URL}\n"
-            f"Permisos: sin sudo (usuario actual)",
+            f"Manifiesto: {MANIFEST_URL}",
         )
 
 
