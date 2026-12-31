@@ -40,7 +40,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-APP_VERSION = "1.0.4"
+APP_VERSION = "1.0.5"
 MANIFEST_URL = "https://raw.githubusercontent.com/manueljcamargop/Don-Key-Hub/main/plugins-manifest.json"
 ALLOWED_PREFIXES = (
     "https://github.com/manueljcamargop/",
@@ -821,6 +821,8 @@ class DonKeyHubWindow(QMainWindow):
 
 def main() -> int:
     app = QApplication(sys.argv)
+    app.setApplicationName("Don-Key Hub")
+    app.setDesktopFileName("don-key-hub")
     if ICON_PATH.exists():
         app.setWindowIcon(QIcon(str(ICON_PATH)))
     win = DonKeyHubWindow()

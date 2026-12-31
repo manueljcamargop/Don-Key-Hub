@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="${1:-1.0.3}"
+VERSION="${1:-1.0.5}"
 PKG_NAME="don-key-hub"
 ARCH="amd64"
 WORK="$(mktemp -d)"
@@ -29,13 +29,14 @@ chmod 755 "$STAGE/usr/bin/don-key-hub"
 cat > "$STAGE/usr/share/applications/don-key-hub.desktop" <<EOF
 [Desktop Entry]
 Name=Don-Key Hub
-Comment=Instalador y actualizador de plugins VST3 Don-Key Audio (sin sudo)
+Comment=Instalador y actualizador de plugins VST3 Don-Key Audio
 Exec=don-key-hub
 Icon=don-key-hub
 Terminal=false
 Type=Application
 Categories=AudioVideo;Audio;Music;
 StartupNotify=true
+StartupWMClass=don-key-hub
 EOF
 
 cat > "$STAGE/DEBIAN/control" <<EOF
