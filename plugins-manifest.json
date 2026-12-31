@@ -29,7 +29,12 @@
         "sha256Url": "https://github.com/manueljcamargop/Don-Key-Opto-Comp/releases/download/v1.0.0/Don-Key-Opto-Comp-1.0.0-Windows-x64-VST3.zip.sha256",
         "sha256": ""
       },
-      "changelog": "Compresor óptico estilo LA-2A (Windows x64 VST3)."
+      "changelog": "Compresor óptico estilo LA-2A (Windows x64 VST3).",
+      "linux": {
+        "archiveUrl": "https://github.com/manueljcamargop/Don-Key-Opto-Comp/releases/download/v1.0.0/Don-Key-Opto-Comp-1.0.0-Linux-x64-VST3.tar.gz",
+        "sha256Url": "https://github.com/manueljcamargop/Don-Key-Opto-Comp/releases/download/v1.0.0/Don-Key-Opto-Comp-1.0.0-Linux-x64-VST3.tar.gz.sha256",
+        "sha256": ""
+      }
     },
     {
       "id": "don-key-multi-comp",
@@ -57,7 +62,12 @@
         "sha256Url": "https://github.com/manueljcamargop/don-key-reverb/releases/download/v1.0.0/Don-Key-Reverb-1.0.0-Windows-x64-VST3.zip.sha256",
         "sha256": ""
       },
-      "changelog": "Reverb pedagógica con visualizador de envolvente acústica (Windows x64 VST3)."
+      "changelog": "Reverb pedagógica con visualizador de envolvente acústica (Windows x64 VST3).",
+      "linux": {
+        "archiveUrl": "https://github.com/manueljcamargop/don-key-reverb/releases/download/v1.0.0/Don-Key-Reverb-1.0.0-Linux-x64-VST3.tar.gz",
+        "sha256Url": "https://github.com/manueljcamargop/don-key-reverb/releases/download/v1.0.0/Don-Key-Reverb-1.0.0-Linux-x64-VST3.tar.gz.sha256",
+        "sha256": ""
+      }
     },
     {
       "id": "don-key-auto-limit",
@@ -71,7 +81,12 @@
         "sha256Url": "https://github.com/manueljcamargop/Don-Key-Auto-Limit/releases/download/v1.0.0/Don-Key-Auto-Limit-1.0.0-Windows-x64-VST3.zip.sha256",
         "sha256": ""
       },
-      "changelog": "Limitador inteligente de masterización con lookahead (Windows x64 VST3)."
+      "changelog": "Limitador inteligente de masterización con lookahead (Windows x64 VST3).",
+      "linux": {
+        "archiveUrl": "https://github.com/manueljcamargop/Don-Key-Auto-Limit/releases/download/v1.0.0/Don-Key-Auto-Limit-1.0.0-Linux-x64-VST3.tar.gz",
+        "sha256Url": "https://github.com/manueljcamargop/Don-Key-Auto-Limit/releases/download/v1.0.0/Don-Key-Auto-Limit-1.0.0-Linux-x64-VST3.tar.gz.sha256",
+        "sha256": ""
+      }
     },
     {
       "id": "don-key-piano",
