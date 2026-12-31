@@ -40,7 +40,7 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-APP_VERSION = "1.0.5"
+APP_VERSION = "1.0.6"
 MANIFEST_URL = "https://raw.githubusercontent.com/manueljcamargop/Don-Key-Hub/main/plugins-manifest.json"
 ALLOWED_PREFIXES = (
     "https://github.com/manueljcamargop/",
@@ -555,22 +555,23 @@ class DonKeyHubWindow(QMainWindow):
         sb.addWidget(settings_btn)
         body.addWidget(sidebar)
 
-        scroll = QScrollArea()
-        scroll.setWidgetResizable(True)
-        scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setStyleSheet("background: transparent;")
+        right_panel = QWidget()
+        right_panel.setStyleSheet("background: transparent;")
+        right_layout = QVBoxLayout(right_panel)
+        right_layout.setContentsMargins(0, 0, 0, 0)
+        right_layout.setSpacing(0)
 
-        content = QWidget()
-        content.setStyleSheet("background: transparent;")
-        self.content_layout = QVBoxLayout(content)
-        self.content_layout.setContentsMargins(34, 28, 34, 28)
-        self.content_layout.setSpacing(14)
+        header_box = QWidget()
+        header_box.setStyleSheet("background: transparent;")
+        header_layout = QVBoxLayout(header_box)
+        header_layout.setContentsMargins(34, 28, 34, 14)
+        header_layout.setSpacing(10)
 
         h = QLabel("Suite Don-Key Audio", objectName="Title")
-        sub = QLabel("Instala y actualiza tus plugins VST3 en Linux sin contraseña.", objectName="Subtitle")
-        self.content_layout.addWidget(h)
-        self.content_layout.addWidget(sub)
-        self.content_layout.addSpacing(8)
+        sub = QLabel("Instala y actualiza tus plugins VST3 en Linux.", objectName="Subtitle")
+        header_layout.addWidget(h)
+        header_layout.addWidget(sub)
+        header_layout.addSpacing(6)
 
         filters_row = QHBoxLayout()
         filters_row.setSpacing(10)
@@ -579,10 +580,24 @@ class DonKeyHubWindow(QMainWindow):
         self.f_ins = QPushButton("Instrumentos")
         for key, btn in [("All", self.f_all), ("Effect", self.f_eff), ("Instrument", self.f_ins)]:
             btn.setObjectName("FilterBtn")
+            btn.setMinimumHeight(34)
+            btn.setMinimumWidth(96)
             btn.clicked.connect(lambda _=False, k=key: self.set_filter(k))
             filters_row.addWidget(btn)
         filters_row.addStretch()
-        self.content_layout.addLayout(filters_row)
+        header_layout.addLayout(filters_row)
+        right_layout.addWidget(header_box, 0)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setStyleSheet("background: transparent;")
+
+        content = QWidget()
+        content.setStyleSheet("background: transparent;")
+        self.content_layout = QVBoxLayout(content)
+        self.content_layout.setContentsMargins(34, 4, 34, 28)
+        self.content_layout.setSpacing(12)
 
         self.cards_layout = QVBoxLayout()
         self.cards_layout.setSpacing(12)
@@ -590,7 +605,8 @@ class DonKeyHubWindow(QMainWindow):
         self.content_layout.addStretch()
 
         scroll.setWidget(content)
-        body.addWidget(scroll, 1)
+        right_layout.addWidget(scroll, 1)
+        body.addWidget(right_panel, 1)
         outer.addLayout(body, 1)
 
         # Footer

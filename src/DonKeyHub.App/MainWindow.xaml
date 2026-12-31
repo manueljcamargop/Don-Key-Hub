@@ -64,20 +64,28 @@
             </Border>
 
             <!-- Contenido -->
-            <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" Padding="34,28">
-                <StackPanel MaxWidth="820" HorizontalAlignment="Stretch">
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Row="0" Margin="34,28,34,14" MaxWidth="820" HorizontalAlignment="Stretch">
                     <TextBlock Text="Suite Don-Key Audio" FontSize="26" FontWeight="Bold" Margin="0,0,0,6"/>
-                    <TextBlock Text="Instala y actualiza tus plugins sin permisos de administrador." FontSize="13.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,22"/>
+                    <TextBlock Text="Instala y actualiza tus plugins VST3." FontSize="13.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,18"/>
 
-                    <!-- Filtros -->
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
-                        <Button x:Name="FilterAllButton" Content="Todos" Style="{StaticResource FilterPillButton}" Margin="0,0,10,0" Click="FilterAll_Click"/>
-                        <Button x:Name="FilterEffectsButton" Content="Efectos" Style="{StaticResource FilterPillButton}" Margin="0,0,10,0" Click="FilterEffects_Click"/>
-                        <Button x:Name="FilterInstrumentsButton" Content="Instrumentos" Style="{StaticResource FilterPillButton}" Click="FilterInstruments_Click"/>
+                    <!-- Filtros fijos (siempre visibles en las 3 vistas) -->
+                    <StackPanel Orientation="Horizontal">
+                        <Button x:Name="FilterAllButton" Content="Todos" MinWidth="92" Style="{StaticResource FilterPillButton}" Margin="0,0,10,0" Click="FilterAll_Click"/>
+                        <Button x:Name="FilterEffectsButton" Content="Efectos" MinWidth="92" Style="{StaticResource FilterPillButton}" Margin="0,0,10,0" Click="FilterEffects_Click"/>
+                        <Button x:Name="FilterInstrumentsButton" Content="Instrumentos" MinWidth="112" Style="{StaticResource FilterPillButton}" Click="FilterInstruments_Click"/>
                     </StackPanel>
+                </StackPanel>
 
-                    <!-- Lista de tarjetas -->
-                    <ItemsControl x:Name="PluginsItemsControl">
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="34,6,34,28">
+                    <StackPanel MaxWidth="820" HorizontalAlignment="Stretch">
+                        <!-- Lista de tarjetas -->
+                        <ItemsControl x:Name="PluginsItemsControl">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <Border Background="{StaticResource CardBrush}"
@@ -160,6 +168,7 @@
                                Visibility="Collapsed"/>
                 </StackPanel>
             </ScrollViewer>
+            </Grid>
         </Grid>
 
         <!-- Barra inferior -->

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
-VERSION="${1:-1.0.5}"
+VERSION="${1:-1.0.6}"
 PKG_NAME="don-key-hub"
 ARCH="amd64"
 WORK="$(mktemp -d)"
